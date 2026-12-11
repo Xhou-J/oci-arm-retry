@@ -64,10 +64,10 @@ def load_ssh_public_key():
 SSH_PUBLIC_KEY = load_ssh_public_key()
 
 
-def get_availability_domain():
+def get_availability_domains():
     identity = oci.identity.IdentityClient(config)
     ads = identity.list_availability_domains(COMPARTMENT_ID).data
-    return ads[0].name
+    return sorted(ad.name for ad in ads)
 
 
 def get_ubuntu_arm_image():
@@ -212,8 +212,9 @@ def main():
     subnet_id = create_vcn_and_subnet()
 
     print("Fetching availability domain...")
-    ad_name = get_availability_domain()
-    print(f"AD: {ad_name}")
+    ad_names = get_availability_domains()
+    if not ad_names:
+        raise RuntimeError("No availability domains found")
 
     print(f"Fetching Ubuntu {UBUNTU_VERSION} ARM image...")
     image_id = get_ubuntu_arm_image()
@@ -222,6 +223,8 @@ def main():
     attempt = 0
     while True:
         attempt += 1
+        ad_name = ad_names[(attempt - 1) % len(ad_names)]
+        print(f"AD: {ad_name}")
         now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         print(f"\n[{now}] Attempt #{attempt} to create instance...")
 
