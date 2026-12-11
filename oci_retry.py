@@ -18,8 +18,8 @@ UBUNTU_VERSION = "24.04"  # OS for the new instance: "24.04" (default), "26.04" 
 ARM_OCPUS = 2
 ARM_MEMORY_IN_GBS = 12
 BOOT_VOLUME_SIZE_IN_GBS = 100
-RETRY_INTERVAL = 90  # seconds
-RETRY_JITTER = 20  # seconds in either direction
+RETRY_MIN_SECONDS = 80
+RETRY_MAX_SECONDS = 90
 # ────────────────────────────────────────────────────────
 
 # ─── OCI Authentication ──────────────────────────────────
@@ -245,7 +245,7 @@ def main():
         except Exception as e:
             print(f"⚠️ Network timeout or other error, retrying... ({type(e).__name__})")
 
-        delay = RETRY_INTERVAL + random.randint(-RETRY_JITTER, RETRY_JITTER)
+        delay = random.randint(RETRY_MIN_SECONDS, RETRY_MAX_SECONDS)
         print(f"Retrying in {delay} seconds...")
         time.sleep(delay)
 
