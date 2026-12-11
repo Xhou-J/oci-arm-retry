@@ -1,5 +1,6 @@
 import oci
 import os
+import random
 import time
 import datetime
 
@@ -18,6 +19,7 @@ ARM_OCPUS = 2
 ARM_MEMORY_IN_GBS = 12
 BOOT_VOLUME_SIZE_IN_GBS = 100
 RETRY_INTERVAL = 90  # seconds
+RETRY_JITTER = 20  # seconds in either direction
 # ────────────────────────────────────────────────────────
 
 # ─── OCI Authentication ──────────────────────────────────
@@ -243,7 +245,9 @@ def main():
         except Exception as e:
             print(f"⚠️ Network timeout or other error, retrying... ({type(e).__name__})")
 
-        time.sleep(RETRY_INTERVAL)
+        delay = RETRY_INTERVAL + random.randint(-RETRY_JITTER, RETRY_JITTER)
+        print(f"Retrying in {delay} seconds...")
+        time.sleep(delay)
 
 
 if __name__ == "__main__":
